@@ -28,7 +28,7 @@ struct chimera_vfs_request;
  * chimera_vfs_register() refuses a module built against a different
  * version, so a stale out-of-tree binary fails loudly at load time
  * instead of corrupting memory. */
-#define CHIMERA_VFS_SDK_VERSION            10
+#define CHIMERA_VFS_SDK_VERSION            11
 
 /* If set, module requires open handles for path operations
  * such as mkdir, remove, open_at, etc.  Equivalent to POSIX open
@@ -516,6 +516,17 @@ struct chimera_vfs_module {
      * blocking unless the module lists it.
      */
     uint64_t blocking_ops;
+
+    /* Optional, CHIMERA_VFS_CAP_CLAIM_SESSION modules only
+     * How long, in seconds, the module may answer a reclaim range acquire
+     * CHIMERA_VFS_ERETRY for a legitimate reason (a holder of the range that
+     * belongs to a server which is gone but not yet evicted), counted from the
+     * moment the server took the client into its recovery set.  Past it, the
+     * NFSv4 server takes a retry to a reclaim as a conflict with a live holder
+     * and answers NFS4ERR_RECLAIM_CONFLICT instead of NFS4ERR_DELAY.  0: no
+     * bound, a retry is always NFS4ERR_DELAY.
+     */
+    uint32_t reclaim_retry_window_s;
 
     /* Optional
      * The most close requests the close thread keeps outstanding to this
